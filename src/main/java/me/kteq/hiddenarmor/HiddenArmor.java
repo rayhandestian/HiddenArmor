@@ -19,6 +19,7 @@ import me.kteq.hiddenarmor.listener.InventoryShiftClickListener;
 import me.kteq.hiddenarmor.listener.packet.EntityEquipmentPacketListener;
 import me.kteq.hiddenarmor.listener.packet.SetSlotPacketListener;
 import me.kteq.hiddenarmor.manager.PlayerManager;
+import me.kteq.hiddenarmor.manager.DamageManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
@@ -69,6 +70,12 @@ public final class HiddenArmor extends JavaPlugin {
         new GameModeListener(this);
         new PotionEffectListener(this);
         new EntityToggleGlideListener(this);
+        
+        DamageManager damageManager = new DamageManager(this);
+        // Add the predicate to PlayerManager
+        this.playerManager.addForceDisablePredicate(damageManager.getForceDisablePredicate());
+        // Register listener
+        new me.kteq.hiddenarmor.listener.DamageListener(this, damageManager);
 
         //getCommand("hiddenarmor").setTabCompleter(new HiddenArmorTabCompleter(this));
         reloadConfig();

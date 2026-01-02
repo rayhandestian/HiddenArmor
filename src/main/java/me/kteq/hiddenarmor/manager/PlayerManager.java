@@ -96,10 +96,14 @@ public class PlayerManager implements ConfigHolder {
         return !hidden;
     }
 
+    public void addForceDisablePredicate(Predicate<Player> predicate) {
+        this.forceDisablePredicates.add(predicate);
+    }
+
     private void registerDefaultPredicates() {
         forceDisablePredicates.add(player -> player.getGameMode().equals(GameMode.CREATIVE));
         forceDisablePredicates.add(player -> player.isInvisible() && !invisibleAlwaysHideGear);
-
+        
         forceEnablePredicates.add(player -> player.isInvisible() && invisibleAlwaysHideGear);
     }
 
