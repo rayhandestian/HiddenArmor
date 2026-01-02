@@ -26,12 +26,21 @@ public class MessageHandler implements ConfigHolder {
     private String defaultLocale;
     private String prefix = "";
     private Map<String, FileConfiguration> localeMap;
+    private FileConfiguration cachedDefaultResourceLocale;
 
     public MessageHandler(HiddenArmor plugin, String prefix) {
         this.plugin = plugin;
         plugin.addConfigHolder(this);
         setPrefix(prefix);
+        cacheDefaultResourceLocale();
         reloadLocales();
+    }
+
+    private void cacheDefaultResourceLocale() {
+        InputStream inputStream = plugin.getResource("locale/en_us.yml");
+        if (inputStream != null) {
+            cachedDefaultResourceLocale = YamlConfiguration.loadConfiguration(new InputStreamReader(inputStream));
+        }
     }
 
     public void reloadLocales() {
@@ -85,7 +94,7 @@ public class MessageHandler implements ConfigHolder {
             String value = placeholderMap.get(placeholder);
             value = replaceHoldersFromConfig(sender, value);
 
-            message = message.replaceAll("%" + placeholder + "%", value);
+            message = message.replace("%" + placeholder + "%", value);
         }
 
         if (prefix) {
@@ -106,7 +115,7 @@ public class MessageHandler implements ConfigHolder {
             String localizedMessage = getLocalizedMessage(sender, string);
 
             if (localizedMessage != null) {
-                message = message.replaceAll("%" + string + "%", localizedMessage);
+                message = message.replace("%" + string + "%", localizedMessage);
             }
         }
 
@@ -133,9 +142,7 @@ public class MessageHandler implements ConfigHolder {
     }
 
     private FileConfiguration getDefaultResourceLocale() {
-        InputStream inputStream = plugin.getResource("locale/en_us.yml");
-        InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
-        return YamlConfiguration.loadConfiguration(inputStreamReader);
+        return cachedDefaultResourceLocale;
     }
 
     @Override
