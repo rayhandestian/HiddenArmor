@@ -10,11 +10,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
+import org.bukkit.entity.Entity;
+
 public class ProtocolUtil {
 
     public static void broadcastPlayerPacket(ProtocolManager manager, PacketContainer packet, Player player) {
-        for(Player p : Bukkit.getOnlinePlayers()){
-            if(!(p.getWorld().equals(player.getWorld()) && p.getLocation().distance(player.getLocation()) < Bukkit.getViewDistance()*16 && !p.equals(player))) continue;
+        double viewDistance = Bukkit.getViewDistance() * 16;
+        for (Entity entity : player.getNearbyEntities(viewDistance, viewDistance, viewDistance)) {
+            if (!(entity instanceof Player)) continue;
+            Player p = (Player) entity;
             manager.sendServerPacket(p, packet);
         }
     }
@@ -30,12 +34,16 @@ public class ProtocolUtil {
         HELMET(5), CHEST(6), LEGGS(7), BOOTS(8);
 
         private final int value;
+        private static final java.util.Map<Integer, ArmorType> BY_VALUE = new java.util.HashMap<>();
 
-        public static ArmorType getType(int value){
-            for(int i = 0; i < values().length; i++){
-                if(values()[i].getValue() == value) return values()[i];
+        static {
+            for (ArmorType type : values()) {
+                BY_VALUE.put(type.value, type);
             }
-            return null;
+        }
+
+        public static ArmorType getType(int value) {
+            return BY_VALUE.get(value);
         }
 
         public int getValue(){
