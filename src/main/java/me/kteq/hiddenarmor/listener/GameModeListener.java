@@ -3,6 +3,7 @@ package me.kteq.hiddenarmor.listener;
 import me.kteq.hiddenarmor.HiddenArmor;
 import me.kteq.hiddenarmor.manager.PlayerManager;
 import me.kteq.hiddenarmor.util.EventUtil;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -28,16 +29,13 @@ public class GameModeListener implements Listener {
             plugin.getArmorUpdater().updatePlayer(event.getPlayer());
         }
 
-        new BukkitRunnable(){
-            @Override
-            public void run() {
-                if (event.getNewGameMode().equals(GameMode.CREATIVE)) {
-                    hiddenArmorManager.enablePlayer(event.getPlayer(), false);
-                } else {
-                    plugin.getArmorUpdater().updatePlayer(event.getPlayer());
-                }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (event.getNewGameMode().equals(GameMode.CREATIVE)) {
+                hiddenArmorManager.enablePlayer(event.getPlayer(), false);
+            } else {
+                plugin.getArmorUpdater().updatePlayer(event.getPlayer());
             }
-        }.runTaskLater(plugin, 1L);
+        }, 1L);
     }
 
 

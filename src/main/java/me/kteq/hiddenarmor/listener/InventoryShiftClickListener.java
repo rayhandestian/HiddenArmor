@@ -5,6 +5,7 @@ import me.kteq.hiddenarmor.handler.ArmorUpdateHandler;
 import me.kteq.hiddenarmor.manager.PlayerManager;
 import me.kteq.hiddenarmor.util.EventUtil;
 import me.kteq.hiddenarmor.util.ItemUtil;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -43,12 +44,7 @@ public class InventoryShiftClickListener implements Listener {
                 ((armor.getType().toString().endsWith("_CHESTPLATE") || armor.getType().equals(Material.ELYTRA)) && ItemUtil.isEmpty(inv.getChestplate())) ||
                 (armor.getType().toString().endsWith("_LEGGINGS") && ItemUtil.isEmpty(inv.getLeggings())) ||
                 (armor.getType().toString().endsWith("_BOOTS") && ItemUtil.isEmpty(inv.getBoots()))) {
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    armorUpdater.updateSelf(player);
-                }
-            }.runTaskLater(plugin, 1L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> armorUpdater.updateSelf(player), 1L);
         }
     }
 }
