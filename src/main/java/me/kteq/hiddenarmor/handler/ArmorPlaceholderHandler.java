@@ -76,6 +76,14 @@ public class ArmorPlaceholderHandler implements ConfigHolder {
         return newItemMeta;
     }
 
+    // COPPER_BUTTON only exists on 1.21.9+, the API this compiles against is older
+    private static final Material COPPER_PLACEHOLDER = resolveMaterial("COPPER_BUTTON", Material.SPRUCE_BUTTON);
+
+    private static Material resolveMaterial(String name, Material fallback) {
+        Material material = Material.matchMaterial(name);
+        return material != null ? material : fallback;
+    }
+
     private Material getPlaceholderMaterial(ItemStack armor) {
         if(!ItemUtil.isArmor(armor)) return null;
 
@@ -88,13 +96,16 @@ public class ArmorPlaceholderHandler implements ConfigHolder {
             return Material.BIRCH_BUTTON;
         if(m.startsWith("IRON_"))
             return Material.STONE_BUTTON;
-        if(m.startsWith("LEATHER_") && !ignoreLeatherArmor)
-            return Material.ACACIA_BUTTON;
+        if(m.startsWith("COPPER_"))
+            return COPPER_PLACEHOLDER;
+        if(m.startsWith("LEATHER_"))
+            return ignoreLeatherArmor ? null : Material.ACACIA_BUTTON;
         if(m.startsWith("CHAINMAIL_"))
             return Material.JUNGLE_BUTTON;
-        if(m.startsWith("TURTLE_") && !ignoreTurtleHelmet)
-            return Material.CRIMSON_BUTTON;
-        return null;
+        if(m.startsWith("TURTLE_"))
+            return ignoreTurtleHelmet ? null : Material.CRIMSON_BUTTON;
+        // unknown/future armor tiers still get hidden instead of leaking through
+        return Material.OAK_BUTTON;
     }
 
     private String buildDurabilityText(ItemStack itemStack){
