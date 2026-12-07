@@ -1,4 +1,6 @@
-This plugin requires **[ProtocolLib](https://github.com/dmulloy2/ProtocolLib)** to work! (at least 5.3.0, for the latest version)
+This plugin requires **[ProtocolLib](https://github.com/dmulloy2/ProtocolLib)** to work! (a build that supports your server version)
+
+Since 1.3.1 it needs a Paper (or Paper fork) server on 1.21.11 or newer, with Java 21 or newer. Your own hidden armor keeps its real item type (shown as a button through `item_model`, not drawn on your body), so anti-cheats that compare inventories, such as GrimAC, no longer resend the inventory in a loop. Clients older than 1.21.2 (through ViaBackwards) and Bedrock players (through Geyser) may still see their own armor; other players never see hidden armor.
 
 # Hidden Armor
 ### Download:

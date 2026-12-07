@@ -1,33 +1,25 @@
 package me.kteq.hiddenarmor.handler;
 
-import com.google.common.collect.Multimap;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Equippable;
 import me.kteq.hiddenarmor.HiddenArmor;
 import me.kteq.hiddenarmor.util.ConfigHolder;
 import me.kteq.hiddenarmor.util.ItemUtil;
 import me.kteq.hiddenarmor.util.StrUtil;
-import org.apache.commons.lang.WordUtils;
 import org.bukkit.Material;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class ArmorPlaceholderHandler implements ConfigHolder {
-    private final HiddenArmor plugin;
-
     private boolean ignoreLeatherArmor;
     private boolean ignoreTurtleHelmet;
 
     public ArmorPlaceholderHandler(HiddenArmor plugin) {
         plugin.addConfigHolder(this);
-        this.plugin = plugin;
     }
 
     public ItemStack buildItemPlaceholder(ItemStack itemStack) {
@@ -35,48 +27,28 @@ public class ArmorPlaceholderHandler implements ConfigHolder {
 
         Material placeholderMaterial = getPlaceholderMaterial(itemStack);
         if (placeholderMaterial == null) return itemStack;
-        ItemMeta newItemMeta = buildNewItemMeta(itemStack, placeholderMaterial);
-        if (newItemMeta == null) return itemStack;
+        ItemMeta itemMeta = itemStack.getItemMeta();
+        if (itemMeta == null) return itemStack;
 
-        List<String> lore = newItemMeta.getLore();
-        if (lore == null)
-            lore = new ArrayList<>();
+        List<String> lore = new ArrayList<>();
         String durability = buildDurabilityText(itemStack);
         if (durability != null) lore.add(durability);
-        newItemMeta.setLore(lore);
+        itemMeta.setLore(lore);
+        itemMeta.setDisplayName(buildName(itemStack));
+        itemStack.setItemMeta(itemMeta);
 
-        String displayName = buildName(itemStack);
-        newItemMeta.setDisplayName(displayName);
-
-        itemStack.setType(placeholderMaterial);
-        itemStack.setItemMeta(newItemMeta);
+        // Keep the real item type: anti-cheats such as GrimAC compare slot types with the server and
+        // resend the whole inventory on a mismatch, which this plugin would then rewrite again, forever.
+        // The button look comes from item_model; an equippable without an asset is not drawn on the body.
+        itemStack.setData(DataComponentTypes.ITEM_MODEL, placeholderMaterial.getKey());
+        Equippable equippable = itemStack.getData(DataComponentTypes.EQUIPPABLE);
+        if (equippable != null)
+            itemStack.setData(DataComponentTypes.EQUIPPABLE, equippable.toBuilder().assetId(null).build());
 
         return itemStack;
     }
 
-    private ItemMeta buildNewItemMeta(ItemStack itemStack, Material material) {
-        ItemMeta oldItemMeta = itemStack.getItemMeta();
-        if (oldItemMeta == null) return null;
-
-        Map<Enchantment, Integer> enchantments = oldItemMeta.getEnchants();
-        Multimap<Attribute, AttributeModifier> attributes = oldItemMeta.getAttributeModifiers();
-        int damage = ((org.bukkit.inventory.meta.Damageable) oldItemMeta).getDamage();
-
-        ItemMeta newItemMeta = plugin.getServer().getItemFactory().getItemMeta(material);
-        if (newItemMeta == null) return null;
-
-        for(Enchantment key : enchantments.keySet()) {
-            newItemMeta.addEnchant(key, enchantments.get(key), true);
-        }
-
-        newItemMeta.setAttributeModifiers(attributes);
-
-        ((Damageable) newItemMeta).setDamage(damage);
-
-        return newItemMeta;
-    }
-
-    // COPPER_BUTTON only exists on 1.21.9+, the API this compiles against is older
+    // COPPER_BUTTON is not in the 1.21.11 API this compiles against, so resolve it at runtime
     private static final Material COPPER_PLACEHOLDER = resolveMaterial("COPPER_BUTTON", Material.SPRUCE_BUTTON);
 
     private static Material resolveMaterial(String name, Material fallback) {
@@ -122,7 +94,7 @@ public class ArmorPlaceholderHandler implements ConfigHolder {
     private String buildName(ItemStack itemStack){
         String name = itemStack.getType().toString();
         name = name.replaceAll("_", " ");
-        name = WordUtils.capitalizeFully(name);
+        name = StrUtil.capitalizeFully(name);
 
         ItemMeta itemMeta = itemStack.getItemMeta();
         if(itemMeta != null && itemMeta.hasDisplayName())
